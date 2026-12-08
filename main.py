@@ -256,9 +256,16 @@ def solve_all(data):
 
 
 def main(argv):
-    in_dir = argv[1] if len(argv) > 1 else '/input'
-    out_dir = argv[2] if len(argv) > 2 else '/output'
-    names = os.listdir(in_dir)
+    # The grader mounts the case at /input and reads /output in its container,
+    # but the local process driver passes stand-in dirs via env vars instead.
+    # The house starter does os.environ.get('MAKEFUN_INPUT_DIR', '/input');
+    # hardcoding /input scores 0/4 under grade-local --driver process
+    # (verified 8 Dec 2026: identical 0/4, result_sha256 40ff805a, on two runs).
+    in_dir = argv[1] if len(argv) > 1 else os.environ.get('MAKEFUN_INPUT_DIR', '/input')
+    out_dir = argv[2] if len(argv) > 2 else os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
+    names = sorted(os.listdir(in_dir))
+    if not names:
+        return 1
     name = names[0]
     with open(os.path.join(in_dir, name), 'rb') as fh:
         data = fh.read()

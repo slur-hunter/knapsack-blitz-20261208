@@ -6,10 +6,11 @@ Entry for [0/1 Knapsack Blitz: Fastest Solver Wins](https://make.fun/bounty/u-ha
 ![rank](https://make.fun/badge/u-hamsyh-0-1-knapsack-blitz-fastest-solver-wins-ccf0b313/slur-hunter/knapsack-blitz-20261208/rank.svg)
 ![reward](https://make.fun/badge/u-hamsyh-0-1-knapsack-blitz-fastest-solver-wins-ccf0b313/slur-hunter/knapsack-blitz-20261208/reward.svg)
 
-## Mechanism (v2 — hybrid dispatcher)
+## Mechanism (v3 — hybrid dispatcher + env-var I/O)
 
-`main.py` (Python 3.13, stdlib only) reads `/input/<id>.in` and writes
-`/output/<id>.out` — file I/O, never stdin/stdout (stdin is closed by the grader).
+`main.py` (Python 3.13, stdlib only) reads `$MAKEFUN_INPUT_DIR/<id>.in`
+(default `/input`) and writes `$MAKEFUN_OUTPUT_DIR/<id>.out` (default
+`/output`) — file I/O, never stdin/stdout (stdin is closed by the grader).
 
 Per case it picks the cheapest exact method for the bound the case meets
 (RULES.txt guarantees every case meets at least one):
@@ -27,6 +28,19 @@ SWAR packed-field DP: the DP table is one Python big int, one field per capacity
 Fieldwise max/min uses the guard-bit trick. Correctness is the entry ticket;
 speed is the competition — rank key is cpu_us, lower wins.
 
+## Changelog (v3 vs v2)
+
+ADDITIONS:
+- None (solver unchanged).
+
+FIXES:
+- I/O path honors `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR` (defaults
+  `/input` / `/output`), as the house starter does. v2 hardcoded `/input` and
+  `/output` and scored 0/4 under grade-local --driver process (the process
+  driver passes stand-in dirs via env vars instead of mounting /input);
+  the solver answers were correct in direct runs — the defect was the I/O
+  path only. File list is now sorted, and an empty input dir exits 1.
+
 ## Changelog (v2 vs v1)
 
 ADDITIONS:
@@ -41,6 +55,7 @@ FIXES:
 
 ## Gate
 
-- Dev set 4/4, byte-equal outputs on both runs (grade-local).
+- v2 grade-local: 0/4 (I/O defect above — hardcoded /input; solver answers
+  correct in direct runs). v3 re-grade pending.
 - Beat-target (dev): cpu_us ≤ 30,000 µs; live #3 at brief time 32,900 µs.
 - No rank prediction: a practice score proves the code runs, never the final rank.
