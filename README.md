@@ -55,7 +55,10 @@ FIXES:
 
 ## Gate
 
-- v2 grade-local: 0/4 (I/O defect above — hardcoded /input; solver answers
-  correct in direct runs). v3 re-grade pending.
-- Beat-target (dev): cpu_us ≤ 30,000 µs; live #3 at brief time 32,900 µs.
+- v3 grade-local: 4/4, 100/100 (result_sha256 in the gate report).
+- v2 grade-local: 0/4 — I/O defect (hardcoded /input); solver answers were
+  correct in direct runs. Fixed in v3 (env-var I/O).
+- cpu_us: unverified until the server dev grade (grade-local prints no cpu_us).
+  Local proxy ≈ 84,913 µs on this VM — proxy only, never compared with the board.
+- Beat-target (dev): cpu_us ≤ 30,000 µs; live #3 re-fetched 20:01 WIB 32,900 µs.
 - No rank prediction: a practice score proves the code runs, never the final rank.
