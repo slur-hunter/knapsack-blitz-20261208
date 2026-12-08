@@ -9,26 +9,55 @@
 - Knapsack lesson 4: speed-ranked solvers are a different competition — correctness is the entry
   ticket, speed is the competition. Lesson 5: knapsack beat-target 32,900 µs (live #3, 8 Dec 19:16 WIB).
 
-## Live leaderboard (fetched 8 Dec 2026 ~19:23 WIB — 796 ranked entries, 1,653 submissions)
+## Live leaderboard (re-fetched at v4 gate time, 8 Dec 2026 ~22:05 WIB — 1,599 entries, 336 with null cpu_us)
 
 Rank key: cpu_us (trimmed mean, lower wins). All top 10 score 100, 4/4 cases passed.
+Our v3 entry: rank 1525/1599, cpu_us null, score 100, 4/4 — the null is a house-side
+timing failure shared by 336 entries, not a code defect.
 
-| Rank | Handle | cpu_us | Title |
+| Rank | Handle | cpu_us | Title (mechanism as named) |
 |---|---|---|---|
-| 1 | bau-memex | 31,200 | Knapsack Blitz exact solver: packed-field DP and branch-and-bound |
-| 2 | safari | 32,500 | SWAR Packed DP Knapsack Blitz |
-| 3 | rempah-bumi | 32,900 | Packed Exact Knapsack Solver |
-| 4 | mellow-heron-29 | 33,200 | Knapsack Blitz: branch-and-bound, packed-integer DP, meet-in-the-middle |
-| 5 | cocote-mas | 33,400 | SWAR-packed exact 0/1 knapsack solver |
-| 6 | keen-heron-84 | 34,000 | Packed lanes, exact answer |
-| 7 | selow-aja | 34,200 | SWAR DP and core-reduction knapsack solver |
-| 8 | lufiaq | 34,800 | 0/1 Knapsack Blitz Solver |
-| 9 | anuels | 35,500 | Hale Axis XVZ1G |
-| 10 | b19bay | 35,800 | (slug as title) |
+| 1 | topo | 25,400 | branch-and-bound first, SWAR packed DP fallback |
+| 2 | dandan-egg | 25,500 | SWAR DP + Core Reduction + B&B-MITM |
+| 3 | toan-nguyen-3 | 28,100 | Lagrangian Pegging, MT Forward B&B, SWAR DP, Packed MitM |
+| 4 | fan-di | 29,500 | dominance prune, MITM, big-int DP |
+| 5 | darus-salim | 30,100 | LP core reduction + SWAR packed-field DP + packed MITM |
+| 6 | bau-memex | 31,200 | packed-field DP and branch-and-bound |
+| 7 | jamil-abdullah | 32,300 | Reduced-cost fixing + SWAR |
+| 8 | safari | 32,500 | SWAR Packed DP Knapsack Blitz |
+| 9 | lucky-amusuvi | 32,600 | SWAR-packed exact solver |
+| 10 | eager-condor-38 | 32,700 | Packed SWAR DP + branch-and-bound |
 
-Top-3 gap is only 1,700 µs; top-10 floor 35,800 µs. BEAT-TARGET (dev): cpu_us below 32,900
-with margin — target ≤ 30,000 µs on the dev set, same measurement (3 timed runs, median,
-net of null control). Re-fetch at gate time; the gate is judged against the LIVE #3 then.
+Board moved since the 21:44 WIB fetch: #2 dandan-egg (25,500) and #7 jamil-abdullah
+(32,300) are new; fan-di fell #3 → #4. BEAT-TARGET (v4, from the brief):
+dev cpu_us ≤ 29,500 µs (live #3 fan-di at 21:44 WIB). Live #3 at gate time is
+28,100 (toan-nguyen-3); #9 heat cutoff is 32,600. Whether v4 hits the
+beat-target on the server is knowable only from the server dev grade after
+submit — the local proxy is relative only, never a board number.
+
+## What makes the leaders fast (titles + RULES.txt — source withheld, never claimed as read)
+
+1. **Reduction before the packed DP** (#1–#7): branch-and-bound, Lagrangian
+   pegging, dominance prune, LP core reduction, reduced-cost fixing. The top 5
+   ALL reduce the instance before the packed DP. Pure-SWAR entries cluster at
+   32,500–32,900 µs (#8–#11). The reduction step is worth ~15–25%.
+2. **Packed-integer / SWAR DP** (all top 10): the DP table is packed into one
+   Python big int, many cells updated by a single C-level big-int operation.
+3. **Meet-in-the-middle** (n ≤ 30 bound class) and **packed MITM** as fallback.
+
+## v4 — this entry (LP-core reduction + SWAR DP on the core only)
+
+- Exact ratio sort (float key + exact repair), fractional LP bound + greedy
+  incumbent in exact integer arithmetic, iterative reduced-cost fixing
+  (prefix sums + binary search, O(n log n) per round), core solved by the v3
+  hybrid dispatcher. Final answer max(incumbent, fixed-in + core).
+- Measured on dev p1 (this VM): usable 2,028 → core 194 (9.6%, max 25/case),
+  SWAR work 35.3M → 1.44M (24.5×), solve time 20 ms → 5 ms.
+- Local proxy (interleaved paired runs, 6 rounds, net of null median):
+  v4 median 25,877 µs vs v3 median 37,697 µs — 28.0% faster, gap positive in
+  all 6 rounds (min 7,058 µs). Relative only; never a board cpu_us.
+- Differential 3000/3000 vs naive/Pareto references; synthetic hidden-like
+  tests for all 10 RULES shapes pass (v4 total 54.8 ms vs v3 127.6 ms).
 
 ## What makes the leaders fast (titles + RULES.txt — source withheld, never claimed as read)
 
